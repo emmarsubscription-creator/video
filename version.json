@@ -1,11 +1,10 @@
 {
- "version": "6.2",
+ "version": "7.0",
  "least": "0",
- "iv": "hHDbyS43jXvytWI0",
- "size": 10107945,
+ "iv": "W2NRXhzujAcabYYe",
+ "size": 7803040,
  "parts": [
-  "6.2-hHDbyS-1.bin",
-  "6.2-hHDbyS-2.bin",
-  "6.2-hHDbyS-3.bin"
+  "7.0-W2NRXh-1.bin",
+  "7.0-W2NRXh-2.bin"
  ]
 }
