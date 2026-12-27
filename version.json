@@ -1,11 +1,11 @@
 {
- "version": "6.0",
+ "version": "6.1",
  "least": "0",
- "iv": "T5XPN6ii2gRchnSn",
- "size": 10107282,
+ "iv": "-KpiK25I_bpLYeGF",
+ "size": 10107967,
  "parts": [
-  "6.0-T5XPN6-1.bin",
-  "6.0-T5XPN6-2.bin",
-  "6.0-T5XPN6-3.bin"
+  "6.1--KpiK2-1.bin",
+  "6.1--KpiK2-2.bin",
+  "6.1--KpiK2-3.bin"
  ]
 }

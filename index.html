@@ -7,7 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#093C33">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="app.webmanifest">
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.emmarInstall=e})</script>
 <style>
 html { height: 100%; background: #093C33; color: #FFFCFA; font: 20px/1.7 system-ui, sans-serif; }
 body { min-height: 100%; margin: 0; display: grid; place-items: center; text-align: center; }
@@ -24,6 +26,7 @@ const KEPT = 'emmar-video-key', AT = new URL('.', location.href.split('#')[0]).h
 const stop = (words, more = true) => { $('say').textContent = words; $('part').hidden = true; $('again').hidden = !more; };
 const bytes = text => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), letter => letter.charCodeAt(0));
 const kept = { get() { try { return localStorage.getItem(KEPT); } catch { return null; } }, set(key) { try { localStorage.setItem(KEPT, key); } catch { /* only this time */ } } };
+navigator.serviceWorker?.register('sw.js').catch(error => console.error(error)); // so it opens without internet the next time
 async function open() {
   const given = /^#k=([\w-]{22})$/.exec(location.hash)?.[1], key = given || kept.get();
   if (given) history.replaceState(null, '', location.pathname);
@@ -52,7 +55,7 @@ async function open() {
   } catch { return stop('اللينك ده مش شغال دلوقتي. اطلب اللينك الجديد من اللي بعتهولك.', false); }
   kept.set(key);
   document.open();
-  document.write(page.replace('<head>', () => `<head><meta name="robots" content="noindex, nofollow"><script>window.emmarSite=${JSON.stringify(AT)}<\/script>`));
+  document.write(page.replace('<head>', () => `<head><meta name="robots" content="noindex, nofollow"><link rel="manifest" href="app.webmanifest"><script>window.emmarSite=${JSON.stringify(AT)};addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.emmarInstall=e})<\/script>`));
   document.close();
 }
 open();
