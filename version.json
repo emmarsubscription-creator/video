@@ -1,0 +1,11 @@
+{
+ "version": "6.0",
+ "least": "0",
+ "iv": "T5XPN6ii2gRchnSn",
+ "size": 10107282,
+ "parts": [
+  "6.0-T5XPN6-1.bin",
+  "6.0-T5XPN6-2.bin",
+  "6.0-T5XPN6-3.bin"
+ ]
+}
