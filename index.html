@@ -5,10 +5,11 @@
 <title>Emmar Video Creation</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#093C33">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.emmarInstall=e})</script>
 <style>
 html { height: 100%; background: #093C33; color: #FFFCFA; font: 20px/1.7 system-ui, sans-serif; }
@@ -21,17 +22,19 @@ button { font: inherit; min-height: 48px; padding: 0 28px; border: 0; border-rad
 <body>
 <main><p id="say" role="status">بنفتح البرنامج</p><progress id="part" max="1" value="0" aria-label="التحميل"></progress><p><button id="again" hidden onclick="location.reload()">جرّب تاني</button></p></main>
 <script type="module">
-// The program lies here only encrypted. Its key is the part of the link after #, which a browser never sends to anybody.
+// The program lies here only encrypted. Its key is in the link: ?k= or, in older links, #k=. It stays in the address, so who copies the link from the browser, or shares it, has the whole of it.
+// (Until 7.2 the page took it out of the address, and people sent each other a link that did not open.) With ?k= the server of the page sees the key too; it only has the encrypted program.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1;
+if (IOS) document.querySelector('link[rel=manifest]').remove(); // the icon of an iPhone has a store of its own: without the manifest it opens the address as it stands, with the key
 const KEPT = 'emmar-video-key', AT = new URL('.', location.href.split('#')[0]).href, $ = id => document.getElementById(id);
 const stop = (words, more = true) => { $('say').textContent = words; $('part').hidden = true; $('again').hidden = !more; };
 const bytes = text => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), letter => letter.charCodeAt(0));
 const kept = { get() { try { return localStorage.getItem(KEPT); } catch { return null; } }, set(key) { try { localStorage.setItem(KEPT, key); } catch { /* only this time */ } } };
 navigator.serviceWorker?.register('sw.js').catch(error => console.error(error)); // so it opens without internet the next time
 async function open() {
-  const given = /^#k=([\w-]{22})$/.exec(location.hash)?.[1], key = given || kept.get();
-  if (given) history.replaceState(null, '', location.pathname);
+  const given = /[?&#]k=([\w-]{22})(?![\w-])/.exec(location.search + location.hash)?.[1], key = given || kept.get();
   if (!key) return stop('البرنامج بيفتح من اللينك الكامل بس. اطلبه من اللي بعتهولك.', false);
-  if (!('VideoEncoder' in window)) return stop('افتح اللينك من Google Chrome أو Microsoft Edge على كمبيوتر.', false);
+  if (!('VideoEncoder' in window)) return stop('المتصفح ده مش بيقدر يعمل الفيديو. افتح اللينك من Google Chrome أو Microsoft Edge، وعلى الآيفون من Safari بعد ما تحدّث الموبايل.', false);
   let info;
   try { info = await (await fetch(`${AT}version.json?${Date.now()}`, { cache: 'no-store' })).json(); } catch { return stop('مفيش نت. وصّله وجرّب تاني.'); }
   const store = await caches.open('emmar-video').catch(() => null), pieces = [];
@@ -54,8 +57,9 @@ async function open() {
     page = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   } catch { return stop('اللينك ده مش شغال دلوقتي. اطلب اللينك الجديد من اللي بعتهولك.', false); }
   kept.set(key);
+  history.replaceState(null, '', `${location.pathname}?k=${key}${/k=/.test(location.hash) ? '' : location.hash}`); // also for who opened it long ago and only has the short address
   document.open();
-  document.write(page.replace('<head>', () => `<head><meta name="robots" content="noindex, nofollow"><link rel="manifest" href="app.webmanifest"><script>window.emmarSite=${JSON.stringify(AT)};addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.emmarInstall=e})<\/script>`));
+  document.write(page.replace('<head>', () => `<head><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">${IOS ? '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Emmar Video">' : '<link rel="manifest" href="app.webmanifest">'}<link rel="apple-touch-icon" href="icon-192.png"><script>window.emmarSite=${JSON.stringify(AT)};addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.emmarInstall=e})<\/script>`));
   document.close();
 }
 open();
